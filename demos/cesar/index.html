@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Démo · Chiffrement de César — Yohan Avronsart</title>
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600|jetbrains-mono:400,500&display=swap" />
+    <style>
+      :root {
+        --bg: #0f3566;
+        --field: #0c2d58;
+        --surface: #164277;
+        --surface-2: #1d4f8c;
+        --border: #2a5a96;
+        --text: #f3f7ff;
+        --muted: #c3d4ef;
+        --accent: #38d0ff;
+        --accent-ink: #062242;
+        --accent-soft: rgba(56, 208, 255, 0.14);
+        --result: #ffb86b;
+        --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        min-height: 100vh;
+        padding: clamp(1rem, 3vw, 2rem);
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1000px; margin: 0 auto; }
+      h1 { font-size: clamp(1.4rem, 3vw, 1.8rem); }
+      .sub { color: var(--muted); margin-top: 0.25rem; font-size: 0.95rem; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+      @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+      .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem; }
+      label, .label { display: block; font-size: 0.78rem; font-weight: 500; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+      textarea {
+        width: 100%; min-height: 140px; resize: vertical; padding: 0.8rem;
+        font: 500 1rem/1.5 var(--mono); color: var(--text);
+        background: var(--field); border: 1px solid var(--border); border-radius: 10px;
+      }
+      textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .output { min-height: 140px; padding: 0.8rem; font: 500 1rem/1.5 var(--mono); color: var(--result); background: var(--field); border: 1px dashed var(--border); border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+      .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
+      .seg { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; }
+      .seg button { padding: 0.4rem 0.95rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 0.88rem "Inter", sans-serif; cursor: pointer; }
+      .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+      .key { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 220px; }
+      .key input { flex: 1; accent-color: var(--accent); }
+      .key output { font: 600 1.1rem var(--mono); min-width: 2ch; color: var(--accent); }
+      .btn { padding: 0.5rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: 600 0.85rem "Inter", sans-serif; cursor: pointer; }
+      .btn:hover { border-color: var(--accent); }
+      .btn--accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+      .btn--accent:hover { background: #74e0ff; border-color: #74e0ff; }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; min-height: 2.1rem; }
+      .row label, .row .label { margin: 0; }
+      /* Alphabet */
+      .alpha { margin-top: 1rem; overflow-x: auto; }
+      .alpha table { border-collapse: collapse; font: 500 0.82rem var(--mono); margin: 0 auto; }
+      .alpha td { width: 1.6rem; height: 1.6rem; text-align: center; border: 1px solid var(--border); }
+      .alpha tr:first-child td { color: var(--muted); }
+      .alpha tr:last-child td { color: var(--result); background: var(--field); }
+      .alpha th { padding-right: 0.5rem; font-weight: 400; color: var(--muted); text-align: right; white-space: nowrap; }
+      /* Casser le code */
+      .crack { margin-top: 1rem; }
+      .crack__head { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center; }
+      .crack__head p { color: var(--muted); font-size: 0.9rem; max-width: 60ch; }
+      .list { margin-top: 0.9rem; display: grid; gap: 0.3rem; font: 0.85rem var(--mono); max-height: 320px; overflow-y: auto; padding-right: 0.25rem; position: relative; }
+      .list:empty { display: none; }
+      .list div { display: grid; grid-template-columns: 4.5rem 1fr 5rem; gap: 0.75rem; padding: 0.35rem 0.6rem; border-radius: 6px; background: var(--field); }
+      .list div span:first-child { color: var(--muted); }
+      .list div span:last-child { color: var(--muted); text-align: right; }
+      .list div span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .list .best { background: var(--accent-soft); outline: 1px solid var(--accent); }
+      .list .best span:nth-child(2) { color: var(--text); font-weight: 500; }
+      .note { margin-top: 1.25rem; color: var(--muted); font-size: 0.82rem; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>🔐 Chiffrement de César</h1>
+      <p class="sub">Chaque lettre est décalée de <em>n</em> rangs dans l'alphabet. Ce <em>n</em>, c'est la clé.</p>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="row">
+            <label for="input" id="in-label">Message</label>
+            <button class="btn" id="challenge" type="button">🎯 Défi : message secret</button>
+          </div>
+          <textarea id="input" spellcheck="false"></textarea>
+        </div>
+        <div class="panel">
+          <div class="row">
+            <span class="label" id="out-label">Résultat chiffré</span>
+          </div>
+          <div class="output" id="output" aria-live="polite" aria-labelledby="out-label"></div>
+        </div>
+      </div>
+
+      <div class="panel controls">
+        <div class="seg" role="group" aria-label="Mode">
+          <button type="button" data-mode="enc" aria-pressed="true">Chiffrer</button>
+          <button type="button" data-mode="dec" aria-pressed="false">Déchiffrer</button>
+        </div>
+        <div class="key">
+          <label for="key" style="margin: 0">Clé</label>
+          <input id="key" type="range" min="1" max="25" value="3" />
+          <output id="key-value" for="key">3</output>
+        </div>
+      </div>
+
+      <div class="panel alpha" aria-label="Correspondance des lettres">
+        <table id="alpha"></table>
+      </div>
+
+      <section class="panel crack" aria-labelledby="crack-title">
+        <div class="crack__head">
+          <div>
+            <h2 id="crack-title" style="font-size: 1.05rem">🕵️ Casser le code sans connaître la clé</h2>
+            <p>
+              Le programme essaie les 25 clés. Il compare ensuite la fréquence des lettres de chaque résultat à celle du
+              français (test du χ²) : plus le score est bas, plus le texte a des chances d'être le bon.
+            </p>
+          </div>
+          <button class="btn btn--accent" id="crack" type="button">Casser le code</button>
+        </div>
+        <div class="list" id="list"></div>
+      </section>
+
+      <p class="note">Version web (JavaScript) de mon programme Python, réalisé pendant la piscine Python d'Epitech. Les accents sont retirés avant le chiffrement.</p>
+    </main>
+
+    <script>
+      (() => {
+        const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const PHRASE = "Bonjour, je suis disponible en alternance !";
+        // Fréquence des lettres en français (%)
+        const FR = [7.64, 0.9, 3.26, 3.67, 14.72, 1.07, 0.87, 0.74, 7.53, 0.61, 0.07, 5.46, 2.97, 7.1, 5.8, 2.52, 1.36, 6.69, 7.95, 7.24, 6.31, 1.84, 0.05, 0.43, 0.13, 0.33];
+        const $ = (id) => document.getElementById(id);
+        const input = $("input"), output = $("output"), key = $("key"), keyValue = $("key-value");
+        let mode = "enc";
+
+        const stripAccents = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+        function shift(text, n) {
+          n = ((n % 26) + 26) % 26;
+          return stripAccents(text).replace(/[a-z]/gi, (ch) => {
+            const base = ch <= "Z" ? 65 : 97;
+            return String.fromCharCode(((ch.charCodeAt(0) - base + n) % 26) + base);
+          });
+        }
+
+        function chiSquared(text) {
+          const counts = new Array(26).fill(0);
+          let total = 0;
+          for (const ch of text.toUpperCase()) {
+            const i = A.indexOf(ch);
+            if (i >= 0) { counts[i]++; total++; }
+          }
+          if (!total) return Infinity;
+          return counts.reduce((sum, c, i) => {
+            const expected = (FR[i] / 100) * total;
+            return sum + (c - expected) ** 2 / expected;
+          }, 0);
+        }
+
+        function renderAlphabet(n) {
+          const enc = mode === "enc";
+          const top = [...A].map((c) => `<td>${c}</td>`).join("");
+          const bottom = [...A].map((c) => `<td>${shift(c, enc ? n : -n)}</td>`).join("");
+          $("alpha").innerHTML =
+            `<tr><th>${enc ? "clair" : "chiffré"}</th>${top}</tr>` +
+            `<tr><th>${enc ? "chiffré" : "déchiffré"}</th>${bottom}</tr>`;
+        }
+
+        function update() {
+          const n = Number(key.value);
+          keyValue.textContent = n;
+          output.textContent = shift(input.value, mode === "enc" ? n : -n);
+          $("in-label").textContent = mode === "enc" ? "Message" : "Message chiffré";
+          $("out-label").textContent = mode === "enc" ? "Résultat chiffré" : "Résultat déchiffré";
+          renderAlphabet(n);
+        }
+
+        // « Déchiffrer » : le message chiffré passe à gauche, la phrase d'origine réapparaît à droite.
+        // « Chiffrer » : on revient toujours à la phrase de départ.
+        function setMode(m, { carry = true } = {}) {
+          if (m !== mode && carry) input.value = m === "dec" ? output.textContent : PHRASE;
+          mode = m;
+          document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+          update();
+        }
+
+        function crack() {
+          const rows = [];
+          for (let n = 1; n < 26; n++) {
+            const text = shift(input.value, -n);
+            rows.push({ n, text, score: chiSquared(text) });
+          }
+          const best = rows.reduce((a, b) => (b.score < a.score ? b : a));
+          const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+          const list = $("list");
+          list.innerHTML = rows
+            .map((r) => `<div class="${r === best ? "best" : ""}"><span>clé ${String(r.n).padStart(2, " ")}</span><span>${esc(r.text)}</span><span>χ² ${isFinite(r.score) ? r.score.toFixed(0) : "–"}</span></div>`)
+            .join("");
+          const el = list.querySelector(".best");
+          if (el) list.scrollTo({ top: el.offsetTop - list.clientHeight / 2, behavior: "smooth" });
+          // Applique la meilleure clé en mode déchiffrement
+          setMode("dec", { carry: false });
+          key.value = best.n;
+          update();
+        }
+
+        document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+        key.addEventListener("input", update);
+        input.addEventListener("input", update);
+        $("crack").addEventListener("click", crack);
+        $("challenge").addEventListener("click", () => {
+          const secret = Math.floor(Math.random() * 24) + 2;
+          input.value = shift("Programmons notre réussite ! Ce message a été chiffré avec une clé que vous ne connaissez pas.", secret);
+          $("list").innerHTML = "";
+          setMode("dec", { carry: false });
+          key.value = 1;
+          update();
+        });
+
+        input.value = PHRASE;
+        update();
+      })();
+    </script>
+  </body>
+</html>
