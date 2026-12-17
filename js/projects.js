@@ -63,7 +63,7 @@ window.PROJECTS = [
     cover: { hue: 150 },
     details: {
       contexte:
-        "Premier projet d'équipe à Epitech : un site d'offres d'emploi avec un espace candidat, un espace recruteur et un espace administrateur.",
+      "Premier projet d'équipe à Epitech : un site d'offres d'emploi avec un espace candidat, un espace recruteur et un espace administrateur.",
       role: [
         "Back-end : base de données SQLite et API Python / Flask, avec des routes organisées en Blueprints",
         "Recherche par filtres, CRUD et interface d'administration complète",
@@ -71,57 +71,11 @@ window.PROJECTS = [
         "Contrat d'API rédigé avec l'équipe front-end",
       ],
       learned:
-        "Concevoir une base de données solide et sécurisée, et permettre la transmission des connaissances à l'équipe.",
+      "Concevoir une base de données solide et sécurisée, et permettre la transmission des connaissances à l'équipe.",
     },
     links: {
       code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/Projet_JobBoard",
     },
-    demo: null,
-  },
-  {
-    id: "cesar",
-    title: "Chiffrement de César",
-    kind: "Projet Epitech · Piscine Python",
-    date: "2026",
-    categories: ["python"],
-    tags: ["Python", "Algorithmique", "Git", "Linux"],
-    cover: { hue: 330 },
-    details: {
-      contexte:
-      "Piscine Python d'Epitech : chiffrer un message en décalant chaque lettre de n rangs dans l'alphabet. Ce n, c'est la clé.",
-      role: [
-        "Deux programmes Python : l'un chiffre, l'autre déchiffre",
-        "Version web jouable ici, qui casse aussi le code par analyse de fréquence",
-      ],
-      learned: "Progresser en algorithmique et consolider mes bases en Python.",
-    },
-    links: {
-      code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/Piscine_python",
-      doc: "https://fr.wikipedia.org/wiki/Chiffrement_par_d%C3%A9calage",
-    },
-    demo: "demos/cesar/index.html",
-  },
-  {
-    id: "portfolio",
-    title: "Ce portfolio",
-    kind: "Projet perso",
-    date: "2026",
-    categories: ["web"],
-    tags: ["HTML", "CSS", "JavaScript", "Responsive"],
-    cover: { hue: 250 },
-    details: {
-      contexte:
-      "Né à la fin de la piscine Web d'Epitech, puis refondu en vitrine one-page pour les recruteurs.",
-      role: [
-        "Site en HTML, CSS et JavaScript, sans framework",
-        "Intégration de démos jouables",
-        "Réception des messages du formulaire de contact par e-mail, avec FormSubmit et un filtre anti-spam",
-      ],
-      learned: "Mettre en pratique HTML, CSS et JavaScript sur un vrai projet.",
-    },
-    links: {},
-    note: "Vous êtes dessus 🙂",
-    noteItalic: false,
     demo: null,
   },
   {
@@ -167,7 +121,7 @@ window.PROJECTS = [
       cover: { hue: 190 },
       details: {
         contexte:
-          "Rendre lançable en quelques commandes une application de vote en 5 services : vote (Python), file d'attente (Redis), traitement (Java), base PostgreSQL et résultats en direct (Node.js).",
+        "Rendre lançable en quelques commandes une application de vote en 5 services : vote (Python), file d'attente (Redis), traitement (Java), base PostgreSQL et résultats en direct (Node.js).",
         role: [
           "Un Dockerfile par application : images légères, utilisateur non-root, build multi-stage pour Java (320 Mo au lieu de 800)",
           "Orchestration Docker Compose : healthchecks, ordre de démarrage, redémarrage automatique",
@@ -175,7 +129,7 @@ window.PROJECTS = [
           "Mots de passe dans un .env non versionné : sans eux, l'application refuse de démarrer",
         ],
         learned:
-          "Concevoir une architecture conteneurisée sûre et reproductible, documentée pour que n'importe qui puisse la lancer.",
+        "Concevoir une architecture conteneurisée sûre et reproductible, documentée pour que n'importe qui puisse la lancer.",
       },
       links: {
         code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/DevOps/Projet_popeye",
@@ -192,7 +146,7 @@ window.PROJECTS = [
       cover: { hue: 30 },
       details: {
         contexte:
-          "Mettre en place une CI pour une calculatrice livrée volontairement buggée, en deux versions : ligne de commande (C) et web (React / TypeScript).",
+        "Mettre en place une CI pour une calculatrice livrée volontairement buggée, en deux versions : ligne de commande (C) et web (React / TypeScript).",
         role: [
           "Pipeline GitHub Actions en YAML : build, 82 tests unitaires, couverture et lint à chaque push",
           "Correction du code au fil des exécutions, jusqu'à ce que tout passe au vert",
@@ -204,6 +158,52 @@ window.PROJECTS = [
       links: {
         code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/DevOps/Projet_chocolatine",
       },
+      demo: null,
+    },
+    {
+      id: "cesar",
+      title: "Chiffrement de César",
+      kind: "Projet Epitech · Piscine Python",
+      date: "2026",
+      categories: ["python"],
+      tags: ["Python", "Algorithmique", "Git", "Linux"],
+      cover: { hue: 330 },
+      details: {
+        contexte:
+        "Piscine Python d'Epitech : chiffrer un message en décalant chaque lettre de n rangs dans l'alphabet. Ce n, c'est la clé.",
+        role: [
+          "Deux programmes Python : l'un chiffre, l'autre déchiffre",
+          "Version web jouable ici, qui casse aussi le code par analyse de fréquence",
+        ],
+        learned: "Progresser en algorithmique et consolider mes bases en Python.",
+      },
+      links: {
+        code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/Encryptage_Caesar",
+        doc: "https://fr.wikipedia.org/wiki/Chiffrement_par_d%C3%A9calage",
+      },
+      demo: "demos/cesar/index.html",
+    },
+    {
+      id: "portfolio",
+      title: "Ce portfolio",
+      kind: "Projet perso",
+      date: "2026",
+      categories: ["web"],
+      tags: ["HTML", "CSS", "JavaScript", "Responsive"],
+      cover: { hue: 250 },
+      details: {
+        contexte:
+        "Né à la fin de la piscine Web d'Epitech, puis refondu en vitrine one-page pour les recruteurs.",
+        role: [
+          "Site en HTML, CSS et JavaScript, sans framework",
+          "Intégration de démos jouables",
+          "Réception des messages du formulaire de contact par e-mail, avec FormSubmit et un filtre anti-spam",
+        ],
+        learned: "Mettre en pratique HTML, CSS et JavaScript sur un vrai projet.",
+      },
+      links: {},
+      note: "Vous êtes dessus 🙂",
+      noteItalic: false,
       demo: null,
     },
 ];

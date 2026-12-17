@@ -792,7 +792,7 @@ svg.icon-fill {
   animation: card-in 0.5s var(--ease) both;
 }
 .card:hover,
-.card:focus-within {
+.card:has(:focus-visible) {
   border-color: var(--accent);
   box-shadow: var(--shadow-lg);
 }
@@ -996,25 +996,28 @@ svg.icon-fill {
     transition: opacity 0.2s, transform 0.3s var(--ease);
     pointer-events: none;
   }
-  /* Carte ouverte : survolée, sélectionnée au clavier, ou la 1re par défaut */
+  /* Carte ouverte : survolée, sélectionnée au clavier, ou la 1re par défaut.
+     :focus-visible et non :focus-within : un lien cliqué à la souris garde le focus
+     (au retour d'un onglet GitHub, sa carte restait ouverte en plus de celle survolée).
+     La souris l'emporte : dès qu'elle survole la rangée, seule la carte survolée s'ouvre. */
   .card:hover,
-  .card:focus-within,
-  .projects__row:not(:hover):not(:focus-within) .card:first-child {
+  .projects__row:not(:hover) .card:has(:focus-visible),
+  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child {
     flex-grow: 3.6;
   }
   .card:hover .card__head,
-  .card:focus-within .card__head,
-  .projects__row:not(:hover):not(:focus-within) .card:first-child .card__head {
+  .projects__row:not(:hover) .card:has(:focus-visible) .card__head,
+  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child .card__head {
     border-bottom-color: hsl(var(--hue) 85% 62%);
   }
   .card:hover .card__body,
-  .card:focus-within .card__body,
-  .projects__row:not(:hover):not(:focus-within) .card:first-child .card__body {
+  .projects__row:not(:hover) .card:has(:focus-visible) .card__body,
+  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child .card__body {
     background: var(--surface);
   }
   .card:hover .card__more,
-  .card:focus-within .card__more,
-  .projects__row:not(:hover):not(:focus-within) .card:first-child .card__more {
+  .projects__row:not(:hover) .card:has(:focus-visible) .card__more,
+  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child .card__more {
     opacity: 1;
     transform: none;
     transition-delay: 0.18s;
