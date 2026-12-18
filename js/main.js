@@ -329,15 +329,104 @@
 
   const form = $("#contact-form");
   const status = $("#form-status");
+
+  /* Vérification des champs avant l'envoi.
+     Chaque règle renvoie un message d'erreur, ou "" si le champ est correct. */
+  const MSG_MIN = 20;
+  const MSG_MAX = 3000;
+  const RULES = {
+    nom: (v) => {
+      if (!v) return "Indiquez votre nom et prénom.";
+      if (v.length < 2) return "Ce nom est trop court.";
+      if (!/^[\p{L}][\p{L}\p{M} '’.-]*$/u.test(v)) return "Le nom ne doit contenir que des lettres, espaces, tirets ou apostrophes.";
+      if ((v.match(/\p{L}/gu) || []).length < 2) return "Ce nom est trop court.";
+      return "";
+    },
+    entreprise: (v) => (v.length > 100 ? "Ce nom d'entreprise est trop long (100 caractères maximum)." : ""),
+    email: (v) => {
+      if (!v) return "Indiquez votre adresse e-mail, pour que je puisse vous répondre.";
+      const ok = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(v) && !v.includes("..") && v.length <= 254;
+      return ok ? "" : "Cette adresse e-mail semble incorrecte (exemple : prenom.nom@entreprise.fr).";
+    },
+    message: (v) => {
+      if (!v) return "Écrivez votre message.";
+      if (v.length < MSG_MIN) return `Votre message est un peu court (${MSG_MIN} caractères minimum).`;
+      if (v.length > MSG_MAX) return `Votre message est trop long (${MSG_MAX} caractères maximum).`;
+      if ((v.match(/https?:\/\//gi) || []).length > 3) return "Merci de limiter les liens à 3 par message.";
+      return "";
+    },
+  };
+
+  // Vérifie un champ et affiche (ou efface) son message d'erreur
+  const checkField = (input) => {
+    const error = RULES[input.name](input.value.trim());
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    $(`#${input.id}-error`).textContent = error;
+    return !error;
+  };
+
+  if (form) {
+    const fields = Object.keys(RULES).map((name) => form.elements[name]);
+    fields.forEach((input) => {
+      // Vérifié quand on quitte le champ, puis à chaque frappe s'il est en erreur
+      input.addEventListener("blur", () => {
+        if (input.value.trim() || input.hasAttribute("aria-invalid")) checkField(input);
+      });
+      input.addEventListener("input", () => {
+        if (input.getAttribute("aria-invalid") === "true") checkField(input);
+      });
+    });
+
+    // Compteur de caractères du message
+    const message = form.elements.message;
+    const counter = $("#message-count");
+    const updateCount = () => {
+      const n = message.value.trim().length;
+      counter.textContent = `${n} / ${MSG_MAX}`;
+      counter.classList.toggle("is-over", n > MSG_MAX);
+    };
+    message.addEventListener("input", updateCount);
+    form.addEventListener("reset", () => setTimeout(() => {
+      updateCount();
+      fields.forEach((f) => {
+        f.removeAttribute("aria-invalid");
+        $(`#${f.id}-error`).textContent = "";
+      });
+    }));
+
+    // Nos messages remplacent les bulles du navigateur (sans JavaScript, le navigateur vérifie seul)
+    form.noValidate = true;
+  }
+
+  const pageLoadedAt = Date.now();
   if (form && window.fetch) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      status.className = "form__status";
+      status.textContent = "";
+
+      const fields = Object.keys(RULES).map((name) => form.elements[name]);
+      const invalid = fields.filter((f) => !checkField(f));
+      if (invalid.length) {
+        status.classList.add("is-error");
+        status.textContent =
+          invalid.length > 1 ? "Merci de corriger les champs indiqués en rouge." : "Merci de corriger le champ indiqué en rouge.";
+        invalid[0].focus();
+        return;
+      }
+
+      // Anti-robot : champ piège rempli, ou formulaire envoyé moins de 3 s après l'ouverture de la page
+      if (form.elements._honey.value || Date.now() - pageLoadedAt < 3000) {
+        form.reset();
+        status.classList.add("is-ok");
+        status.textContent = "Merci ! Votre message est bien parti, je vous réponds rapidement.";
+        return;
+      }
+
       const submit = $("button[type=submit]", form);
       const original = submit.innerHTML;
       submit.disabled = true;
       submit.textContent = "Envoi en cours…";
-      status.className = "form__status";
-      status.textContent = "";
       try {
         const res = await fetch(form.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
           method: "POST",

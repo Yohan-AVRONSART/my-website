@@ -29,6 +29,8 @@
   --shadow-lg: 0 24px 60px -20px rgba(2, 10, 26, 0.7);
   --header-h: 68px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-zoom: cubic-bezier(0, 0, 0.5, 1); /* courbe des tuiles de l'Apple Store */ /* démarre et finit en douceur (ouverture des cartes) */
 }
 
 /* ---------- Reset ---------- */
@@ -694,12 +696,18 @@ svg.icon-fill {
   border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
+  transition: border-color 0.3s, transform 0.45s var(--ease-zoom), box-shadow 0.45s var(--ease-zoom);
 }
-.strength:hover {
+/* Survol : léger glissement + petit zoom, comme les tuiles de l'Apple Store.
+   Sélecteurs renforcés : sinon l'animation d'apparition (.js .reveal.is-visible) les écrase. */
+.strength:hover,
+.js .strength.reveal.is-visible:hover {
   border-color: var(--border-strong);
-  transform: translateX(4px);
-  box-shadow: var(--shadow);
+  transform: translateX(4px) scale(1.03);
+  box-shadow: var(--shadow-lg);
+}
+.js .strength.reveal.is-visible {
+  transition: opacity 0.7s var(--ease), border-color 0.3s, transform 0.45s var(--ease-zoom), box-shadow 0.45s var(--ease-zoom);
 }
 .strength__icon {
   display: grid;
@@ -788,7 +796,7 @@ svg.icon-fill {
   background: var(--surface);
   border: 1px solid var(--border);
   overflow: hidden;
-  transition: flex-grow 0.55s var(--ease), border-color 0.3s, box-shadow 0.35s, transform 0.35s var(--ease);
+  transition: flex-grow 0.8s var(--ease-soft), border-color 0.4s, box-shadow 0.5s, transform 0.35s var(--ease);
   animation: card-in 0.5s var(--ease) both;
 }
 .card:hover,
@@ -981,10 +989,10 @@ svg.icon-fill {
   .card__head {
     padding-inline: 1rem;
     border-bottom-color: transparent;
-    transition: border-color 0.3s;
+    transition: border-color 0.6s var(--ease-soft);
   }
   .card__body {
-    transition: background 0.3s;
+    transition: background 0.6s var(--ease-soft);
   }
   .card__actions {
     margin-top: 0;
@@ -992,8 +1000,8 @@ svg.icon-fill {
   .card__more {
     min-width: 440px;
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.2s, transform 0.3s var(--ease);
+    transform: translateY(10px);
+    transition: opacity 0.25s ease, transform 0.4s var(--ease-soft);
     pointer-events: none;
   }
   /* Carte ouverte : survolée, sélectionnée au clavier, ou la 1re par défaut.
@@ -1020,7 +1028,7 @@ svg.icon-fill {
   .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child .card__more {
     opacity: 1;
     transform: none;
-    transition-delay: 0.18s;
+    transition: opacity 0.5s ease 0.3s, transform 0.7s var(--ease) 0.3s;
     pointer-events: auto;
   }
 }
@@ -1125,10 +1133,14 @@ svg.icon-fill {
   margin-top: 0.3rem;
 }
 .timeline__list li::before {
-  content: "›";
+  content: "";
   position: absolute;
-  left: 0;
-  color: var(--faint);
+  left: 0.1rem;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--faint);
 }
 @media (max-width: 860px) {
   .path {
@@ -1351,6 +1363,33 @@ a.chip--link:focus-visible {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
   background: var(--surface);
+}
+/* Vérification du formulaire */
+.field__error {
+  min-height: 0;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  color: #fca5a5;
+}
+.field__error:empty {
+  display: none;
+}
+.field__count {
+  float: right;
+  font-weight: 400;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.field__count.is-over {
+  color: #fca5a5;
+}
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: #f87171;
+}
+.field input[aria-invalid="true"]:focus,
+.field textarea[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
 }
 .form__legal {
   margin-top: 0.6rem;
