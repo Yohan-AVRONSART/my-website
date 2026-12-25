@@ -266,14 +266,8 @@
       grid.innerHTML = `<p class="projects__empty">${t("no_project")}</p>`;
       return;
     }
-    // Rangées de 4 cartes maximum, équilibrées (7 projets → 4 + 3)
-    const rows = Math.ceil(list.length / 4);
-    const perRow = Math.ceil(list.length / rows);
-    let html = "";
-    for (let i = 0; i < list.length; i += perRow) {
-      html += `<div class="projects__row">${list.slice(i, i + perRow).map((p, k) => cardHTML(p, i + k)).join("")}</div>`;
-    }
-    grid.innerHTML = html;
+    // Toutes les cartes sur une seule ligne (grand écran) ; grille sur mobile et tablette
+    grid.innerHTML = `<div class="projects__row">${list.map(cardHTML).join("")}</div>`;
   };
 
   const renderFilters = () => {

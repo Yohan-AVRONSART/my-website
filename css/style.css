@@ -1007,30 +1007,44 @@ svg.icon-fill {
   color: var(--muted);
 }
 
-/* Grand écran avec souris : cartes côte à côte, celle survolée s'ouvre */
+/* Grand écran avec souris : toutes les cartes sur une ligne, fermées ;
+   celle survolée (ou sélectionnée au clavier) s'ouvre, les autres se resserrent
+   (titre et compétences toujours visibles, sur plusieurs lignes si besoin) */
 @media (hover: hover) and (min-width: 1200px) {
   .hover-hint {
     display: inline;
   }
   .projects {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    --row-w: min(1440px, 100vw - 3rem);
+    display: block;
+    width: var(--row-w);
+    margin-inline: calc((100% - var(--row-w)) / 2); /* un peu plus large que le texte de la page */
   }
   .projects__row {
     display: flex;
     align-items: stretch;
-    gap: 1rem;
-    height: 605px; /* fixe : la page ne bouge pas quand une carte s'ouvre */
+    gap: 0.75rem;
+    height: 660px; /* fixe : la page ne bouge pas quand une carte s'ouvre */
   }
   .card {
+    position: relative;
     flex: 1 1 0;
     background: hsl(var(--hue) 55% 24%); /* carte fermée : tuile colorée */
   }
   .card__head {
     padding-inline: 1rem;
     border-bottom-color: transparent;
-    transition: border-color 0.6s var(--ease-soft);
+    transition: border-color 0.6s var(--ease-soft), padding 0.5s var(--ease-soft);
+  }
+  .card__title {
+    font-size: 1.12rem;
+    hyphens: auto;
+    overflow-wrap: break-word;
+    transition: font-size 0.5s var(--ease-soft);
+  }
+  .tag {
+    hyphens: auto; /* un mot trop long pour une carte resserrée est coupé proprement (Algorith-mique) */
+    overflow-wrap: break-word;
   }
   .card__body {
     transition: background 0.6s var(--ease-soft);
@@ -1039,38 +1053,75 @@ svg.icon-fill {
     margin-top: 0;
   }
   .card__more {
-    min-width: 440px;
+    min-width: 470px;
     opacity: 0;
     transform: translateY(10px);
     transition: opacity 0.25s ease, transform 0.4s var(--ease-soft);
     pointer-events: none;
   }
-  /* Carte ouverte : survolée, sélectionnée au clavier, ou la 1re par défaut.
+
+  /* Carte ouverte : survolée, ou sélectionnée au clavier quand la souris n'est pas sur la rangée.
      :focus-visible et non :focus-within : un lien cliqué à la souris garde le focus
-     (au retour d'un onglet GitHub, sa carte restait ouverte en plus de celle survolée).
-     La souris l'emporte : dès qu'elle survole la rangée, seule la carte survolée s'ouvre. */
+     (au retour d'un onglet GitHub, sa carte restait ouverte en plus de celle survolée). */
   .card:hover,
-  .projects__row:not(:hover) .card:has(:focus-visible),
-  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child {
-    flex-grow: 3.6;
+  .projects__row:not(:hover) .card:has(:focus-visible) {
+    flex-grow: 4;
+  }
+  @media (max-width: 1399px) {
+    /* écran plus étroit : la carte ouverte garde ~500px, les autres ~100px */
+    .projects__row {
+      gap: 0.5rem;
+      height: 680px;
+    }
+    .card:hover,
+    .projects__row:not(:hover) .card:has(:focus-visible) {
+      flex-grow: 5;
+    }
   }
   .card:hover .card__head,
-  .projects__row:not(:hover) .card:has(:focus-visible) .card__head,
-  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child .card__head {
+  .projects__row:not(:hover) .card:has(:focus-visible) .card__head {
     border-bottom-color: hsl(var(--hue) 85% 62%);
   }
   .card:hover .card__body,
-  .projects__row:not(:hover) .card:has(:focus-visible) .card__body,
-  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child .card__body {
+  .projects__row:not(:hover) .card:has(:focus-visible) .card__body {
     background: var(--surface);
   }
   .card:hover .card__more,
-  .projects__row:not(:hover) .card:has(:focus-visible) .card__more,
-  .projects__row:not(:hover):not(:has(:focus-visible)) .card:first-child .card__more {
+  .projects__row:not(:hover) .card:has(:focus-visible) .card__more {
     opacity: 1;
     transform: none;
     transition: opacity 0.5s ease 0.3s, transform 0.7s var(--ease) 0.3s;
     pointer-events: auto;
+  }
+
+  /* Cartes resserrées (une autre est ouverte) : texte plus petit, titre et compétences sur plusieurs lignes */
+  .projects__row:hover .card:not(:hover) .card__head,
+  .projects__row:not(:hover):has(:focus-visible) .card:not(:has(:focus-visible)) .card__head {
+    padding-inline: 0.65rem;
+  }
+  .projects__row:hover .card:not(:hover) .card__title,
+  .projects__row:not(:hover):has(:focus-visible) .card:not(:has(:focus-visible)) .card__title {
+    font-size: 0.95rem;
+  }
+  .projects__row:hover .card:not(:hover) .card__meta,
+  .projects__row:not(:hover):has(:focus-visible) .card:not(:has(:focus-visible)) .card__meta {
+    font-size: 0.62rem;
+  }
+  .projects__row:hover .card:not(:hover) .tag,
+  .projects__row:not(:hover):has(:focus-visible) .card:not(:has(:focus-visible)) .tag {
+    padding-inline: 0.4rem;
+    font-size: 0.66rem;
+  }
+  @media (max-width: 1399px) {
+    .projects__row:hover .card:not(:hover) .card__head,
+    .projects__row:not(:hover):has(:focus-visible) .card:not(:has(:focus-visible)) .card__head {
+      padding-inline: 0.5rem;
+    }
+    .projects__row:hover .card:not(:hover) .tag,
+    .projects__row:not(:hover):has(:focus-visible) .card:not(:has(:focus-visible)) .tag {
+      padding-inline: 0.3rem;
+      font-size: 0.62rem;
+    }
   }
 }
 
@@ -1233,12 +1284,6 @@ svg.icon-fill {
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text);
-}
-.chip--strong {
-  background: var(--accent-soft);
-  border-color: rgba(56, 208, 255, 0.45);
-  color: var(--accent);
-  font-weight: 500;
 }
 /* Compétence cliquable : renvoie vers sa documentation officielle */
 a.chip--link {
