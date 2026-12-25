@@ -80,14 +80,14 @@
   </head>
   <body>
     <main class="wrap">
-      <h1>🔐 Chiffrement de César</h1>
-      <p class="sub">Chaque lettre est décalée de <em>n</em> rangs dans l'alphabet. Ce <em>n</em>, c'est la clé.</p>
+      <h1 data-t="title">🔐 Chiffrement de César</h1>
+      <p class="sub" data-t="sub">Chaque lettre est décalée de <em>n</em> rangs dans l'alphabet. Ce <em>n</em>, c'est la clé.</p>
 
       <div class="grid">
         <div class="panel">
           <div class="row">
             <label for="input" id="in-label">Message</label>
-            <button class="btn" id="challenge" type="button">🎯 Défi : message secret</button>
+            <button class="btn" id="challenge" type="button" data-t="challenge">🎯 Défi : message secret</button>
           </div>
           <textarea id="input" spellcheck="false"></textarea>
         </div>
@@ -101,11 +101,11 @@
 
       <div class="panel controls">
         <div class="seg" role="group" aria-label="Mode">
-          <button type="button" data-mode="enc" aria-pressed="true">Chiffrer</button>
-          <button type="button" data-mode="dec" aria-pressed="false">Déchiffrer</button>
+          <button type="button" data-mode="enc" aria-pressed="true" data-t="enc">Chiffrer</button>
+          <button type="button" data-mode="dec" aria-pressed="false" data-t="dec">Déchiffrer</button>
         </div>
         <div class="key">
-          <label for="key" style="margin: 0">Clé</label>
+          <label for="key" style="margin: 0" data-t="key">Clé</label>
           <input id="key" type="range" min="1" max="25" value="3" />
           <output id="key-value" for="key">3</output>
         </div>
@@ -118,26 +118,60 @@
       <section class="panel crack" aria-labelledby="crack-title">
         <div class="crack__head">
           <div>
-            <h2 id="crack-title" style="font-size: 1.05rem">🕵️ Casser le code sans connaître la clé</h2>
-            <p>
+            <h2 id="crack-title" style="font-size: 1.05rem" data-t="crack_title">🕵️ Casser le code sans connaître la clé</h2>
+            <p data-t="crack_text">
               Le programme essaie les 25 clés. Il compare ensuite la fréquence des lettres de chaque résultat à celle du
               français (test du χ²) : plus le score est bas, plus le texte a des chances d'être le bon.
             </p>
           </div>
-          <button class="btn btn--accent" id="crack" type="button">Casser le code</button>
+          <button class="btn btn--accent" id="crack" type="button" data-t="crack">Casser le code</button>
         </div>
         <div class="list" id="list"></div>
       </section>
 
-      <p class="note">Version web (JavaScript) de mon programme Python, réalisé pendant la piscine Python d'Epitech. Les accents sont retirés avant le chiffrement.</p>
+      <p class="note" data-t="note">Version web (JavaScript) de mon programme Python, réalisé pendant la piscine Python d'Epitech. Les accents sont retirés avant le chiffrement.</p>
     </main>
 
     <script>
       (() => {
         const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        const PHRASE = "Bonjour, je suis disponible en alternance !";
-        // Fréquence des lettres en français (%)
-        const FR = [7.64, 0.9, 3.26, 3.67, 14.72, 1.07, 0.87, 0.74, 7.53, 0.61, 0.07, 5.46, 2.97, 7.1, 5.8, 2.52, 1.36, 6.69, 7.95, 7.24, 6.31, 1.84, 0.05, 0.43, 0.13, 0.33];
+        // Langue : français par défaut, anglais avec ?lang=en (envoyé par le portfolio)
+        const LANG = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
+        const T = {
+          fr: {
+            phrase: "Bonjour, je suis disponible en alternance !",
+            secret: "Programmons notre réussite ! Ce message a été chiffré avec une clé que vous ne connaissez pas.",
+            msg: "Message", msg_enc: "Message chiffré", out_enc: "Résultat chiffré", out_dec: "Résultat déchiffré",
+            plain: "clair", cipher: "chiffré", deciphered: "déchiffré", key_n: "clé",
+          },
+          en: {
+            doc_title: "Demo · Caesar cipher — Yohan Avronsart",
+            title: "🔐 Caesar cipher",
+            sub: "Each letter is shifted <em>n</em> places in the alphabet. That <em>n</em> is the key.",
+            challenge: "🎯 Challenge: secret message",
+            enc: "Encrypt", dec: "Decrypt", key: "Key",
+            crack_title: "🕵️ Crack the code without knowing the key",
+            crack_text: "The program tries all 25 keys. It then compares the letter frequencies of each result with those of English (χ² test): the lower the score, the more likely the text is the right one.",
+            crack: "Crack the code",
+            note: "Web version (JavaScript) of my Python program, written during the Epitech Python bootcamp. Accents are removed before encryption.",
+            phrase: "Hello, I am available for a work-study contract!",
+            secret: "Let's program our success! This message was encrypted with a key you do not know.",
+            msg: "Message", msg_enc: "Encrypted message", out_enc: "Encrypted result", out_dec: "Decrypted result",
+            plain: "plain", cipher: "encrypted", deciphered: "decrypted", key_n: "key",
+          },
+        }[LANG];
+        const PHRASE = T.phrase;
+        // Fréquence des lettres (%), en français ou en anglais selon la langue
+        const FREQ = LANG === "en"
+          ? [8.17, 1.49, 2.78, 4.25, 12.7, 2.23, 2.02, 6.09, 6.97, 0.15, 0.77, 4.03, 2.41, 6.75, 7.51, 1.93, 0.1, 5.99, 6.33, 9.06, 2.76, 0.98, 2.36, 0.15, 1.97, 0.07]
+          : [7.64, 0.9, 3.26, 3.67, 14.72, 1.07, 0.87, 0.74, 7.53, 0.61, 0.07, 5.46, 2.97, 7.1, 5.8, 2.52, 1.36, 6.69, 7.95, 7.24, 6.31, 1.84, 0.05, 0.43, 0.13, 0.33];
+        if (LANG === "en") {
+          document.documentElement.lang = "en";
+          document.title = T.doc_title;
+          document.querySelectorAll("[data-t]").forEach((el) => {
+            if (T[el.dataset.t]) el.innerHTML = T[el.dataset.t];
+          });
+        }
         const $ = (id) => document.getElementById(id);
         const input = $("input"), output = $("output"), key = $("key"), keyValue = $("key-value");
         let mode = "enc";
@@ -161,7 +195,7 @@
           }
           if (!total) return Infinity;
           return counts.reduce((sum, c, i) => {
-            const expected = (FR[i] / 100) * total;
+            const expected = (FREQ[i] / 100) * total;
             return sum + (c - expected) ** 2 / expected;
           }, 0);
         }
@@ -171,16 +205,16 @@
           const top = [...A].map((c) => `<td>${c}</td>`).join("");
           const bottom = [...A].map((c) => `<td>${shift(c, enc ? n : -n)}</td>`).join("");
           $("alpha").innerHTML =
-            `<tr><th>${enc ? "clair" : "chiffré"}</th>${top}</tr>` +
-            `<tr><th>${enc ? "chiffré" : "déchiffré"}</th>${bottom}</tr>`;
+            `<tr><th>${enc ? T.plain : T.cipher}</th>${top}</tr>` +
+            `<tr><th>${enc ? T.cipher : T.deciphered}</th>${bottom}</tr>`;
         }
 
         function update() {
           const n = Number(key.value);
           keyValue.textContent = n;
           output.textContent = shift(input.value, mode === "enc" ? n : -n);
-          $("in-label").textContent = mode === "enc" ? "Message" : "Message chiffré";
-          $("out-label").textContent = mode === "enc" ? "Résultat chiffré" : "Résultat déchiffré";
+          $("in-label").textContent = mode === "enc" ? T.msg : T.msg_enc;
+          $("out-label").textContent = mode === "enc" ? T.out_enc : T.out_dec;
           renderAlphabet(n);
         }
 
@@ -203,7 +237,7 @@
           const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
           const list = $("list");
           list.innerHTML = rows
-            .map((r) => `<div class="${r === best ? "best" : ""}"><span>clé ${String(r.n).padStart(2, " ")}</span><span>${esc(r.text)}</span><span>χ² ${isFinite(r.score) ? r.score.toFixed(0) : "–"}</span></div>`)
+            .map((r) => `<div class="${r === best ? "best" : ""}"><span>${T.key_n} ${String(r.n).padStart(2, " ")}</span><span>${esc(r.text)}</span><span>χ² ${isFinite(r.score) ? r.score.toFixed(0) : "–"}</span></div>`)
             .join("");
           const el = list.querySelector(".best");
           if (el) list.scrollTo({ top: el.offsetTop - list.clientHeight / 2, behavior: "smooth" });
@@ -219,7 +253,7 @@
         $("crack").addEventListener("click", crack);
         $("challenge").addEventListener("click", () => {
           const secret = Math.floor(Math.random() * 24) + 2;
-          input.value = shift("Programmons notre réussite ! Ce message a été chiffré avec une clé que vous ne connaissez pas.", secret);
+          input.value = shift(T.secret, secret);
           $("list").innerHTML = "";
           setMode("dec", { carry: false });
           key.value = 1;

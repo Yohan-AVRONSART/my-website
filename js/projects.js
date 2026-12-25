@@ -27,6 +27,9 @@
  *  langs     : langues de la démo, ex. ["fr", "en"] : ajoute un bouton FR / EN
  *              dans la fenêtre de démo (la démo reçoit ?lang=fr ou ?lang=en)
  *  upcoming  : true = démo « bientôt disponible »
+ *  en        : version anglaise (bouton EN de l'en-tête). Mêmes champs que
+ *              ci-dessus (title, kind, date, pitch, tags, details, note, links) ;
+ *              un champ absent garde sa valeur française.
  */
 
 window.PROJECTS = [
@@ -47,7 +50,23 @@ window.PROJECTS = [
         "Tests statistiques sous R Studio (ANOVA, Student, Mann-Whitney, Khi²)",
       ],
       learned:
-        "Je me suis formé seul à Python et apprend de nouveaux workflow grâce à l'IA. C'est ce projet qui m'a donné envie de faire de la programmation mon métier.",
+        "Je me suis formé seul à Python et apprend de nouveaux workflow en m'aidant de l'IA. C'est ce projet qui m'a donné envie de faire de la programmation mon métier.",
+    },
+    // Version anglaise (bouton EN) : remplace les textes ci-dessus
+    en: {
+      title: "Visual and postural data analysis",
+      kind: "Professional project · R&D",
+      tags: ["Python", "Bash", "R Studio", "Excel", "Statistics", "AI"],
+      details: {
+        contexte: "Exploratory study at EssilorLuxottica on eye-tracking and posture (motion capture) data.",
+        role: [
+          "Python and Bash scripts, written with the help of AI, to process raw data",
+          "Calculations, interpretation and presentation of the results",
+          "Statistical tests in R Studio (ANOVA, Student's t, Mann-Whitney, Chi²)",
+        ],
+        learned: "I taught myself Python and keep learning new workflows with the help of AI. This project is what made me want to make programming my career.",
+      },
+      note: "Confidential code (property of EssilorLuxottica)",
     },
     links: {},
     note: "Code confidentiel (propriété d'EssilorLuxottica)",
@@ -72,6 +91,20 @@ window.PROJECTS = [
       ],
       learned:
       "Concevoir une base de données solide et sécurisée, et permettre la transmission des connaissances à l'équipe.",
+    },
+    // Version anglaise (bouton EN) : remplace les textes ci-dessus
+    en: {
+      kind: "Epitech project · team",
+      details: {
+        contexte: "My first team project at Epitech: a job board with a candidate area, a recruiter area and an admin area.",
+        role: [
+          "Back-end: SQLite database and Python / Flask API, with routes organised in Blueprints",
+          "Filtered search, CRUD and a complete admin interface",
+          "Password hashing and security testing",
+          "API contract written with the front-end team",
+        ],
+        learned: "Designing a solid, secure database, and passing knowledge on to the team.",
+      },
     },
     links: {
       code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/Projet_JobBoard",
@@ -104,6 +137,27 @@ window.PROJECTS = [
         "Première expérience et acquisition des bases de la programmation orientée objet. Concevoir à plusieurs une architecture objet propre et la documenter en UML.",
       },
       note: "Jouable en français ou en anglais, à la souris · environ 10 min par partie",
+      // Version anglaise (bouton EN) : remplace les textes ci-dessus
+      en: {
+        title: "Cropa: a 2D farming and defence game",
+        kind: "Epitech project · team of 3",
+        pitch: "By day, you plant and sell your crops; by night, waves of monsters attack the farm.",
+        tags: ["Java", "libGDX", "OOP", "Design patterns", "UML", "JUnit", "Gradle"],
+        details: {
+          contexte: "A 2D game made by a team of three: by day, you farm and sell your crops; by night, waves of monsters attack the farm.",
+          role: [
+            [
+              "Creating the game's characters",
+              "Enemies: class hierarchy, night waves, interactions with plants and defences",
+              "Other characters: bringing their interactions into the game",
+            ],
+            "Their movements, using the Strategy pattern",
+            "UML sequence diagrams and proof of playability",
+          ],
+          learned: "My first experience with object-oriented programming, where I learned its basics. Designing a clean object architecture as a team and documenting it in UML.",
+        },
+        note: "Playable in French or English, with the mouse · about 10 min per game",
+      },
       links: {
         code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/2D_game",
       },
@@ -131,6 +185,21 @@ window.PROJECTS = [
         learned:
         "Concevoir une architecture conteneurisée sûre et reproductible, documentée pour que n'importe qui puisse la lancer.",
       },
+      // Version anglaise (bouton EN) : remplace les textes ci-dessus
+      en: {
+        title: "Popeye: a containerised voting app",
+        kind: "Epitech project · DevOps",
+        details: {
+          contexte: "Make a 5-service voting app launchable in a few commands: voting (Python), queue (Redis), processing (Java), PostgreSQL database and live results (Node.js).",
+          role: [
+            "One Dockerfile per app: lightweight images, non-root user, multi-stage build for Java (320 MB instead of 800)",
+            "Docker Compose orchestration: healthchecks, start-up order, automatic restart",
+            "Isolated networks: the database and the queue are never exposed",
+            "Passwords in an unversioned .env file: without them, the app refuses to start",
+          ],
+          learned: "Designing a secure, reproducible containerised architecture, documented so that anyone can run it.",
+        },
+      },
       links: {
         code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/DevOps/Projet_popeye",
       },
@@ -155,6 +224,22 @@ window.PROJECTS = [
         ],
         learned: "Automatiser les vérifications pour ne livrer que du code testé.",
       },
+      // Version anglaise (bouton EN) : remplace les textes ci-dessus
+      en: {
+        title: "Chocolatine: continuous integration",
+        kind: "Epitech project · DevOps",
+        tags: ["GitHub Actions", "YAML", "Unit tests", "Lint"],
+        details: {
+          contexte: "Set up CI for a deliberately buggy calculator, in two versions: command line (C) and web (React / TypeScript).",
+          role: [
+            "GitHub Actions pipeline in YAML: build, 82 unit tests, coverage and lint on every push",
+            "Fixing the code run after run, until everything turned green",
+            "Mirroring to another repository only when every check passes",
+            "Security: deploy key kept as a secret, minimal permissions, pinned action versions",
+          ],
+          learned: "Automating checks so that only tested code ships.",
+        },
+      },
       links: {
         code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/DevOps/Projet_chocolatine",
       },
@@ -177,11 +262,29 @@ window.PROJECTS = [
         ],
         learned: "Progresser en algorithmique et consolider mes bases en Python.",
       },
+      // Version anglaise (bouton EN) : remplace les textes ci-dessus
+      en: {
+        title: "Caesar cipher",
+        kind: "Epitech project · Python bootcamp",
+        tags: ["Python", "Algorithms", "Git", "Linux"],
+        details: {
+          contexte: "Epitech Python bootcamp: encrypt a message by shifting each letter n places in the alphabet. That n is the key.",
+          role: [
+            "Two Python programs: one encrypts, the other decrypts",
+            "A web version you can try here, which also cracks the code by frequency analysis",
+          ],
+          learned: "Improving my algorithmic skills and strengthening my Python basics.",
+        },
+        links: {
+          doc: "https://en.wikipedia.org/wiki/Caesar_cipher",
+        },
+      },
       links: {
         code: "https://github.com/Yohan-AVRONSART/Projets/tree/main/Encryptage_Caesar",
         doc: "https://fr.wikipedia.org/wiki/Chiffrement_par_d%C3%A9calage",
       },
       demo: "demos/cesar/index.html",
+      langs: ["fr", "en"],
     },
     {
       id: "portfolio",
@@ -200,6 +303,21 @@ window.PROJECTS = [
           "Réception des messages du formulaire de contact par e-mail, avec FormSubmit et un filtre anti-spam",
         ],
         learned: "Mettre en pratique HTML, CSS et JavaScript sur un vrai projet.",
+      },
+      // Version anglaise (bouton EN) : remplace les textes ci-dessus
+      en: {
+        title: "This portfolio",
+        kind: "Personal project",
+        details: {
+          contexte: "Started at the end of the Epitech Web bootcamp, then redesigned as a one-page showcase for recruiters.",
+          role: [
+            "Website in HTML, CSS and JavaScript, with no framework",
+            "Integration of playable demos",
+            "Contact form messages delivered by e-mail, with FormSubmit and a spam filter",
+          ],
+          learned: "Putting HTML, CSS and JavaScript into practice on a real project.",
+        },
+        note: "You're on it 🙂",
       },
       links: {},
       note: "Vous êtes dessus 🙂",
